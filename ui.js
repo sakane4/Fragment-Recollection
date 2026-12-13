@@ -1136,8 +1136,9 @@ function renderEffectList(state) {
   if (restBuffStacks > 0) {
     effects.push(`【宿屋】報酬2倍 — 残り${restBuffStacks}回分`);
   }
-  if ((state.activeCompanions ?? []).length > 0) {
-    effects.push(`【同行】${resourceSpan('fragment', resLabel('fragment'))}×2`);
+  const companionCount = (state.activeCompanions ?? []).length;
+  if (companionCount > 0) {
+    effects.push(`【同行】${resourceSpan('fragment', resLabel('fragment'))}×${companionCount + 1}`);
   }
   const activeConstellation = (state.customConstellations ?? []).find(item =>
     sameMembers(state.activeCompanions ?? [], item.members ?? [])

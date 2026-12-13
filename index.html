@@ -3137,6 +3137,95 @@
       cursor: pointer;
     }
 
+    /* ── メモ帳(開発タブ)。プレイ中のメモ・執筆用 ── */
+    .dev-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding-bottom: 0.55rem;
+      margin-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .dev-notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .dev-notes-empty {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 0.3rem 0.15rem;
+    }
+    .dev-notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .dev-note-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15rem;
+      text-align: left;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--panel) 88%, white);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .dev-note-item:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .dev-note-item-title { font-size: 0.82rem; font-weight: 600; }
+    .dev-note-item-preview {
+      font-size: 0.72rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .dev-note-item-meta { font-size: 0.66rem; color: var(--muted); }
+    .dev-note-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .dev-note-editor-bar { display: flex; gap: 0.4rem; }
+    .dev-note-editor-bar .dev-btn:first-child { margin-right: auto; }
+    .dev-note-title-input {
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--text);
+    }
+    .dev-note-body {
+      font-family: 'KoburiMincho', 'Shippori Mincho', serif;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      min-height: 42vh;
+      resize: vertical;
+      padding: 0.55rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--text);
+    }
+    .dev-note-title-input:focus,
+    .dev-note-body:focus {
+      outline: none;
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }
+    .dev-note-editor-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
     /* ── 同行タブ ── */
     .star-chart-heading,
     .star-chart-discovered-heading {
@@ -3762,6 +3851,7 @@
 
     <div id="view-dev" class="sub-view">
       <div class="sub-title">開発メニュー</div>
+      <div id="dev-notes-root" class="dev-notes"></div>
       <div class="dev-row">
         <span class="dev-label">高速モード<br><span class="dev-label-sub" id="dev-mode-desc">OFF — 通常速度</span></span>
         <button id="dev-mode-btn" class="dev-btn">OFF</button>
@@ -4006,8 +4096,10 @@
   import { ACTIONS, getState, subscribe, startAction, getProgress } from './game.js';
   import { init } from './ui.js';
   import { initGallery } from './gallery.js';
+  import { initNotes } from './notes.js';
   init();
   initGallery();
+  initNotes();
 </script>
 <script>
   const sidePanelWrap = document.getElementById('main-panel-wrap');
@@ -4107,8 +4199,11 @@
   mainPanelWrap.style.height = (document.getElementById('app').clientHeight * 0.45) + 'px';
 
   document.getElementById('dev-reset-btn').addEventListener('click', () => {
-    if (!confirm('セーブデータをすべて削除してリセットしますか？')) return;
+    if (!confirm('セーブデータをすべて削除してリセットしますか？\n(メモ帳の内容は残ります)')) return;
+    // メモ帳(fr_notes_v1)はゲームとは独立した個人データなので、リセットでは消さず退避・復元する
+    const savedNotes = localStorage.getItem('fr_notes_v1');
     localStorage.clear();
+    if (savedNotes !== null) localStorage.setItem('fr_notes_v1', savedNotes);
     location.reload();
   });
 </script>

@@ -1342,9 +1342,10 @@ function completeAction(actionId, onComplete) {
   const newResources = { ...state.resources };
   // 宿屋の休息バフ: 残っていれば1スタック消費して報酬2倍(このactionId自身が休息で新たに付与する分は対象外)
   const hadRestBuff = (state.restBuffStacks ?? 0) > 0;
-  // 同行ボーナス: 同行者が1人でもいれば固定報酬2倍(星座導入時に一度廃止したが、序盤の同行motivationとして復活)
-  const hasCompanionBonus = (state.activeCompanions?.length ?? 0) > 0;
-  const multiplier = (hadRestBuff ? 2 : 1) * (hasCompanionBonus ? 2 : 1);
+  // 同行ボーナス: 同行者の人数に応じて報酬倍率が上がる(1人→×2, 2人→×3, 3人→×4 ... = 人数+1)
+  const companionCount = state.activeCompanions?.length ?? 0;
+  const companionMultiplier = companionCount > 0 ? companionCount + 1 : 1;
+  const multiplier = (hadRestBuff ? 2 : 1) * companionMultiplier;
   const activeEffect = getActiveConstellationEffect();
   const fragmentMultiplier = getConstellationEffectValue(activeEffect, 'fragmentMultiplier', 1);
   const allRewards = [...resolveTable(action.rewardTable, action.locationId, action.id), ...(action.rewards ?? [])];
